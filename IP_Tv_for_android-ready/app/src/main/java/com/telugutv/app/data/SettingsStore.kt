@@ -16,7 +16,7 @@ private val Context.dataStore by preferencesDataStore(name = "telugutv_settings"
 class SettingsStore(private val context: Context) {
 
     private object Keys {
-        val URL = stringPreferencesKey("playlist_url")
+        val URL = stringPreferencesKey("playlist_url_v2")
         val FAVOURITES = stringSetPreferencesKey("favourites")
         val BUFFER_MODE = intPreferencesKey("buffer_mode")
     }

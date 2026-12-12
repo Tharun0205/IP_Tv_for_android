@@ -43,7 +43,7 @@ import com.telugutv.app.ui.theme.Bg
 import com.telugutv.app.ui.theme.TextSecondary
 import kotlinx.coroutines.delay
 
-private val TABS = listOf("Home", "Favourites", "Movies", "Entertainment", "All Channels")
+private val TABS = listOf("Home", "Favourites", "Telugu", "English", "Movies", "All")
 
 @Composable
 fun HomeScreen(vm: MainViewModel) {
@@ -59,6 +59,8 @@ fun HomeScreen(vm: MainViewModel) {
     }
 
     val favChannels = remember(channels, favs) { channels.filter { it.id in favs } }
+    val telugu = remember(channels) { channels.filter { it.language == "Telugu" } }
+    val english = remember(channels) { channels.filter { it.language == "English" } }
     val movies = remember(channels) {
         channels.filter { ch -> ch.categories.any { it.contains("movie", ignoreCase = true) } }
     }
@@ -80,13 +82,14 @@ fun HomeScreen(vm: MainViewModel) {
     Column(Modifier.fillMaxSize().background(Bg)) {
         TopBar(vm, tabFocus, initialTab)
         when (vm.homeTab) {
-            0 -> HomeRows(vm, channels, favChannels, movies, entertainment, others, favs)
+            0 -> HomeRows(vm, channels, favChannels, telugu, english, movies, entertainment, others, favs)
             1 -> GridSection(
                 "Favourites", favChannels, favs, vm,
                 "No favourites yet. Hold OK on a channel (or press ▶ while watching) to add one.",
             )
-            2 -> GridSection("Movies", movies, favs, vm, "No movie channels in this playlist.")
-            3 -> GridSection("Entertainment", entertainment, favs, vm, "No entertainment channels in this playlist.")
+            2 -> GridSection("Telugu", telugu, favs, vm, "No Telugu channels loaded.")
+            3 -> GridSection("English", english, favs, vm, "No English channels loaded.")
+            4 -> GridSection("Movies", movies, favs, vm, "No movie channels in this playlist.")
             else -> GridSection("All Channels", channels, favs, vm, "No channels.")
         }
     }
@@ -99,7 +102,7 @@ private fun TopBar(vm: MainViewModel, tabFocus: FocusRequester, initialTab: Int)
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text("TELUGU TV", color = Accent, fontSize = 26.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
-        Spacer(Modifier.width(28.dp))
+        Spacer(Modifier.width(16.dp))
         TABS.forEachIndexed { i, label ->
             TvButton(
                 text = label,
@@ -160,6 +163,8 @@ private fun HomeRows(
     vm: MainViewModel,
     all: List<Channel>,
     favChannels: List<Channel>,
+    telugu: List<Channel>,
+    english: List<Channel>,
     movies: List<Channel>,
     entertainment: List<Channel>,
     others: List<Pair<String, List<Channel>>>,
@@ -172,6 +177,12 @@ private fun HomeRows(
         item(key = "hero") { Hero(hero, all.size) }
         if (favChannels.isNotEmpty()) {
             item(key = "row:fav") { ChannelRow("My Favourites", favChannels, favs, vm, onFocus) }
+        }
+        if (telugu.isNotEmpty()) {
+            item(key = "row:tel") { ChannelRow("Telugu", telugu, favs, vm, onFocus) }
+        }
+        if (english.isNotEmpty()) {
+            item(key = "row:eng") { ChannelRow("English", english, favs, vm, onFocus) }
         }
         if (movies.isNotEmpty()) {
             item(key = "row:movies") { ChannelRow("Movies", movies, favs, vm, onFocus) }

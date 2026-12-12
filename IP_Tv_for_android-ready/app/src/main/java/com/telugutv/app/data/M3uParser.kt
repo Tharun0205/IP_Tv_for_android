@@ -14,7 +14,7 @@ object M3uParser {
     private val TRAILING_TAG = Regex("""\s*[(\[]([^)\]]*)[)\]]\s*$""")
     private val SPACES = Regex("\\s+")
 
-    fun parse(text: String): List<Channel> {
+    fun parse(text: String, language: String? = null): List<Channel> {
         val out = ArrayList<Channel>()
         val usedIds = HashSet<String>()
 
@@ -55,7 +55,7 @@ object M3uParser {
                 val isHttp = line.startsWith("http://", ignoreCase = true) ||
                     line.startsWith("https://", ignoreCase = true)
                 if (h != null && isHttp && !needsLicence) {
-                    val channel = buildChannel(h, line, userAgent, referrer, extGroup, usedIds)
+                    val channel = buildChannel(h, line, userAgent, referrer, extGroup, usedIds, language)
                     if (channel != null) out.add(channel)
                 }
                 header = null
@@ -75,6 +75,7 @@ object M3uParser {
         referrer: String?,
         extGroup: String?,
         used: MutableSet<String>,
+        language: String?,
     ): Channel? {
         val lastQuote = header.lastIndexOf('"')
         val comma = header.indexOf(',', if (lastQuote >= 0) lastQuote else 0)
@@ -127,6 +128,7 @@ object M3uParser {
             userAgent = userAgent,
             referrer = referrer,
             tags = tags.joinToString(" • "),
+            language = language,
         )
     }
 }

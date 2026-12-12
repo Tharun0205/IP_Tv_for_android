@@ -1,5 +1,12 @@
 package com.telugutv.app.data
 
+/** One playable stream address (a channel can have several, used as backups). */
+data class StreamSource(
+    val url: String,
+    val userAgent: String?,
+    val referrer: String?,
+)
+
 /**
  * One playlist entry. Everything here comes from the M3U file – nothing is hardcoded.
  */
@@ -17,7 +24,14 @@ data class Channel(
     val referrer: String?,
     /** Trailing tags from the name, e.g. "720p • Not 24/7". */
     val tags: String,
+    /** Language label such as "Telugu" or "English" (from the playlist file name). */
+    val language: String? = null,
+    /** Other streams for the same channel; tried automatically if the first one fails. */
+    val backups: List<StreamSource> = emptyList(),
 ) {
+    val sources: List<StreamSource>
+        get() = listOf(StreamSource(url, userAgent, referrer)) + backups
+
     val category: String
         get() = categories.take(2).joinToString(", ").ifEmpty { "Other" }
 

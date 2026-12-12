@@ -52,6 +52,7 @@ class PlayerController(private val app: Application) {
     private var retries = 0
     private var hlsHint = false
     private var triedHls = false
+    private var sourceIndex = 0
 
     private val retryRunnable = Runnable { start() }
 
@@ -84,6 +85,7 @@ class PlayerController(private val app: Application) {
         retries = 0
         hlsHint = false
         triedHls = false
+        sourceIndex = 0
         ensurePlayer(bufferMode)
         start()
     }
@@ -151,17 +153,20 @@ class PlayerController(private val app: Application) {
         val channel = current ?: return
         val p = player ?: return
 
+        val sources = channel.sources
+        val source = sources[sourceIndex.coerceIn(0, sources.size - 1)]
+
         val httpFactory = DefaultHttpDataSource.Factory()
             .setAllowCrossProtocolRedirects(true)
             .setConnectTimeoutMs(10_000)
             .setReadTimeoutMs(15_000)
-            .setUserAgent(channel.userAgent ?: Constants.DEFAULT_USER_AGENT)
-        channel.referrer?.let { httpFactory.setDefaultRequestProperties(mapOf("Referer" to it)) }
+            .setUserAgent(source.userAgent ?: Constants.DEFAULT_USER_AGENT)
+        source.referrer?.let { httpFactory.setDefaultRequestProperties(mapOf("Referer" to it)) }
 
         val item = MediaItem.Builder()
-            .setUri(channel.url)
+            .setUri(source.url)
             .apply {
-                if (hlsHint || channel.url.contains(".m3u8", ignoreCase = true)) {
+                if (hlsHint || source.url.contains(".m3u8", ignoreCase = true)) {
                     setMimeType(MimeTypes.APPLICATION_M3U8)
                 }
             }
@@ -184,7 +189,7 @@ class PlayerController(private val app: Application) {
             }
 
             // URL has no ".m3u8" but may still be HLS – try once as HLS.
-            !triedHls && !hlsHint && !channel.url.contains(".m3u8", ignoreCase = true) &&
+            !triedHls && !hlsHint && !channel.sources[sourceIndex.coerceIn(0, channel.sources.size - 1)].url.contains(".m3u8", ignoreCase = true) &&
                 error.errorCode == PlaybackException.ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED -> {
                 triedHls = true
                 hlsHint = true
@@ -196,6 +201,20 @@ class PlayerController(private val app: Application) {
                 ui = ui.copy(buffering = true, note = "Reconnecting ($retries/$MAX_RETRIES)…")
                 handler.removeCallbacks(retryRunnable)
                 handler.postDelayed(retryRunnable, 1500L * retries)
+            }
+
+            // This stream is dead – try the next backup stream of the same channel.
+            sourceIndex < channel.sources.size - 1 -> {
+                sourceIndex++
+                retries = 0
+                hlsHint = false
+                triedHls = false
+                ui = ui.copy(
+                    buffering = true,
+                    note = "Trying backup stream ${sourceIndex + 1}/${channel.sources.size}…",
+                )
+                handler.removeCallbacks(retryRunnable)
+                handler.post(retryRunnable)
             }
 
             else -> {
