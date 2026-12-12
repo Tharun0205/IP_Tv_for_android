@@ -90,7 +90,7 @@ fun SettingsScreen(vm: MainViewModel) {
         )
         Spacer(Modifier.height(10.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            TvButton(text = "Use this playlist", onClick = { vm.setPlaylistUrl(urlText) })
+            TvButton(text = "Use this playlist", onClick = { vm.updatePlaylistUrl(urlText) })
             TvButton(text = "Reset to default", onClick = { vm.resetPlaylistUrl() })
         }
         Spacer(Modifier.height(10.dp))
@@ -116,9 +116,9 @@ fun SettingsScreen(vm: MainViewModel) {
         Text("Buffering – use \"Stable\" if your internet is slow.", color = TextSecondary, fontSize = 13.sp)
         Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            TvButton(text = "Fast start", selected = vm.bufferMode == 0, onClick = { vm.setBufferMode(0) })
-            TvButton(text = "Balanced", selected = vm.bufferMode == 1, onClick = { vm.setBufferMode(1) })
-            TvButton(text = "Stable (slow internet)", selected = vm.bufferMode == 2, onClick = { vm.setBufferMode(2) })
+            TvButton(text = "Fast start", selected = vm.bufferMode == 0, onClick = { vm.updateBufferMode(0) })
+            TvButton(text = "Balanced", selected = vm.bufferMode == 1, onClick = { vm.updateBufferMode(1) })
+            TvButton(text = "Stable (slow internet)", selected = vm.bufferMode == 2, onClick = { vm.updateBufferMode(2) })
         }
 
         Section("About")

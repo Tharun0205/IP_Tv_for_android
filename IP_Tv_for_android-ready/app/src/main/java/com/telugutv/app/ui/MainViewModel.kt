@@ -116,7 +116,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun setPlaylistUrl(raw: String) {
+    fun updatePlaylistUrl(raw: String) {
         val url = raw.trim()
         if (!(url.startsWith("http://", true) || url.startsWith("https://", true))) {
             toast("Enter a full http:// or https:// playlist URL")
@@ -130,7 +130,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun resetPlaylistUrl() = setPlaylistUrl(Constants.DEFAULT_PLAYLIST_URL)
+    fun resetPlaylistUrl() = updatePlaylistUrl(Constants.DEFAULT_PLAYLIST_URL)
 
     fun clearCache() {
         viewModelScope.launch {
@@ -144,7 +144,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun setBufferMode(mode: Int) {
+    fun updateBufferMode(mode: Int) {
         viewModelScope.launch { settings.setBufferMode(mode) }
     }
 
